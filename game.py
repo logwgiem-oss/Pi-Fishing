@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pi Fishing — native Pygame edition for Raspberry Pi OS."""
-import json, random, time
+import json, random, time, traceback
 from pathlib import Path
 import pygame
 
@@ -244,4 +244,45 @@ def main():
             bite=True;anim="idle";globals()["status"]="A fish is biting! Reel in now!"
         pygame.display.flip();clock.tick(30)
     save();pygame.quit()
-if __name__=="__main__": main()
+def show_crash_screen(error_text):
+    """Keep the Pygame window open and show the real error instead of vanishing."""
+    screen.fill((35, 12, 18))
+    title_font = pygame.font.Font(None, 34)
+    body_font = pygame.font.Font(None, 20)
+    screen.blit(title_font.render("PI FISHING HIT AN ERROR", True, (255, 220, 120)), (18, 18))
+    screen.blit(body_font.render("The game has stopped. The error is shown below:", True, WHITE), (18, 55))
+    lines = error_text.strip().splitlines()[-12:]
+    y = 86
+    for line in lines:
+        while len(line) > 48:
+            screen.blit(body_font.render(line[:48], True, (255, 190, 190)), (18, y))
+            line = line[48:]
+            y += 18
+            if y > H - 45:
+                break
+        if y <= H - 45:
+            screen.blit(body_font.render(line, True, (255, 190, 190)), (18, y))
+            y += 18
+        if y > H - 45:
+            break
+    screen.blit(body_font.render("Press any key or touch to close this error screen.", True, GOLD), (18, H - 28))
+    pygame.display.flip()
+    waiting = True
+    while waiting:
+        for event in pygame.event.get():
+            if event.type in (pygame.QUIT, pygame.KEYDOWN, pygame.MOUSEBUTTONDOWN):
+                waiting = False
+        pygame.time.wait(50)
+
+if __name__=="__main__":
+    try:
+        main()
+    except Exception:
+        error_text = traceback.format_exc()
+        try:
+            print(error_text, flush=True)
+            show_crash_screen(error_text)
+        except Exception:
+            print(traceback.format_exc(), flush=True)
+    finally:
+        pygame.quit()
