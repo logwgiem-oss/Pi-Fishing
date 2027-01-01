@@ -2,3 +2,10 @@
 .fish-art{width:54px;height:38px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-right:8px}.fish-row{align-items:center}.boat-option img{width:72px;height:48px;object-fit:contain;image-rendering:pixelated;flex-shrink:0}.boat-option{display:flex}.boat-option span{flex:1}
 
 .gear-strip{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,24px);padding:6px 12px;background:#173b4a;border:1px solid #386579;border-radius:12px}.gear-strip img{width:clamp(32px,6vw,54px);height:38px;object-fit:contain;image-rendering:pixelated}.boat-angler{pointer-events:none}
+
+/* Pixel-art scene assets */
+.lake-scene{background-image:url('assets/scenery_cabin_shore.png');background-size:cover;background-position:center 58%;}
+.lake-scene .sun,.lake-scene .cloud,.lake-scene .mountains,.lake-scene .island{display:none}
+.water{top:62%;background:linear-gradient(180deg,#4da6b4cc,#24718bcc)}
+.angler{right:27%;top:36%;width:clamp(92px,15vw,148px);max-height:58%;object-fit:contain;object-position:center bottom;}
+.boat-sprite{left:47%;top:57%;width:clamp(135px,24vw,235px);}
