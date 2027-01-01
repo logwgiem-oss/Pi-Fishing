@@ -17,7 +17,7 @@ Comment=Native pixel-art fishing adventure
 Exec=/usr/bin/python3 $INSTALL_DIR/game.py
 Path=$INSTALL_DIR
 Icon=$INSTALL_DIR/assets/logo.png
-Terminal=false
+Terminal=true
 Categories=Game;ArcadeGame;
 StartupNotify=true
 EOF
