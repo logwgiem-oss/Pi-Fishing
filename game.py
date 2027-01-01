@@ -75,8 +75,11 @@ def txt(s,x,y,font=FONT,color=WHITE,center=False):
     else:r.topleft=(int(x),int(y))
     screen.blit(surf,r)
 def panel(rect,fill=PANEL,border=(77,133,143),radius=14):
-    pygame.draw.rect(screen,fill,rect,border_radius=radius)
-    pygame.draw.rect(screen,border,rect,3,border_radius=radius)
+    # Pygame drawing APIs expect integer pixel rectangles. Many layout
+    # calculations below use percentages, so convert them consistently.
+    r = pygame.Rect(*(int(round(v)) for v in rect))
+    pygame.draw.rect(screen,fill,r,border_radius=radius)
+    pygame.draw.rect(screen,border,r,3,border_radius=radius)
 def button(label,rect,action,enabled=True):
     r=pygame.Rect(rect); col=GREEN if enabled else (90,105,105)
     pygame.draw.rect(screen,col,r,border_radius=10)
@@ -86,7 +89,8 @@ def button(label,rect,action,enabled=True):
 def draw_image(name,rect):
     im=IMAGES.get(name)
     if im:
-        screen.blit(fit(im,(rect[2],rect[3])),(rect[0],rect[1]))
+        x, y, w, h = (int(round(v)) for v in rect)
+        screen.blit(fit(im,(w,h)),(x,y))
 def start_game(name="My Fishing Trip"):
     global state,scene,status
     sid=str(int(time.time()*1000))
