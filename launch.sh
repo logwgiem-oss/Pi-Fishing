@@ -1,4 +1,5 @@
 #!/bin/sh
 set -eu
-APP_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+APP_DIR="/opt/pi-fishing"
+cd "$APP_DIR"
 exec python3 "$APP_DIR/game.py"
