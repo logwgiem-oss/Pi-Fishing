@@ -14,8 +14,9 @@ info = pygame.display.Info()
 # On small touchscreens, keep the window inside the reported screen bounds.
 desktop_w = info.current_w if info.current_w and info.current_w > 0 else 640
 desktop_h = info.current_h if info.current_h and info.current_h > 0 else 400
-W = min(800, max(320, desktop_w - 40))
-H = min(480, max(240, desktop_h - 60))
+# Keep the game compact on small touchscreens; never exceed this size.
+W = min(480, max(320, desktop_w - 60))
+H = min(320, max(240, desktop_h - 80))
 try:
     screen = pygame.display.set_mode((W, H))
 except pygame.error:
@@ -127,9 +128,10 @@ def draw_menu():
             txt(f"{s.get('name','Fishing Trip')}   •   {s.get('coins',0)} coins   •   {len(s.get('fish',[]))} fish",W//2,y,SMALL,WHITE,True);y+=28
             if y>H*.66:break
     bw=min(230,W*.27); gap=18; total=bw*3+gap*2; x=(W-total)/2
-    button("NEW GAME",(x,H*.77,bw,58),("new",None))
-    if ordered: button("CONTINUE",(x+bw+gap,H*.77,bw,58),("load",ordered[0][0]))
-    button("QUIT",(x+2*(bw+gap),H*.77,bw,58),("quit",None))
+    menu_y = H - 68
+    button("NEW GAME",(x,menu_y,bw,52),("new",None))
+    if ordered: button("CONTINUE",(x+bw+gap,menu_y,bw,52),("load",ordered[0][0]))
+    button("QUIT",(x+2*(bw+gap),menu_y,bw,52),("quit",None))
 def draw_game():
     screen.fill((24,65,78))
     draw_image("scenery_cabin_shore.png",(0,0,W,H))
@@ -144,14 +146,15 @@ def draw_game():
         pygame.draw.circle(screen,(255,65,61),(int(W*.34),int(H*.69)),12)
         pygame.draw.circle(screen,WHITE,(int(W*.34),int(H*.69)),4)
         txt("BITE!",W*.34,H*.64,SMALL,(255,245,130),True)
-    panel((W*.04,H*.78,W*.92,H*.19),(17,49,64))
-    txt(PLACES[state["location"]][0],W*.5,H*.805,SMALL,GOLD,True)
-    txt(status,W*.5,H*.845,SMALL,WHITE,True)
-    bw=min(200,W*.22); gap=12; x=(W-(bw*4+gap*3))/2
-    button("CAST LINE",(x,H*.89,bw,48),("cast",None))
-    button("REEL IN",(x+bw+gap,H*.89,bw,48),("reel",None),bite)
-    button("BOATS",(x+2*(bw+gap),H*.89,bw,48),("shop",None))
-    button("FISH JOURNAL",(x+3*(bw+gap),H*.89,bw,48),("journal",None))
+    bottom_y = H - 112
+    panel((W*.04,bottom_y,W*.92,104),(17,49,64))
+    txt(PLACES[state["location"]][0],W*.5,bottom_y+17,SMALL,GOLD,True)
+    txt(status,W*.5,bottom_y+39,SMALL,WHITE,True)
+    bw=min(104,(W-48)/4); gap=8; total=bw*4+gap*3; x=(W-total)/2
+    button("CAST",(x,bottom_y+54,bw,40),("cast",None))
+    button("REEL",(x+bw+gap,bottom_y+54,bw,40),("reel",None),bite)
+    button("BOATS",(x+2*(bw+gap),bottom_y+54,bw,40),("shop",None))
+    button("JOURNAL",(x+3*(bw+gap),bottom_y+54,bw,40),("journal",None))
 def draw_modal():
     if not modal:return
     overlay=pygame.Surface((W,H),pygame.SRCALPHA);overlay.fill((0,0,0,170));screen.blit(overlay,(0,0))
