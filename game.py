@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Pi Fishing — native Pygame edition for Raspberry Pi OS."""
+import json, random, time
+from pathlib import Path
+import pygame
+
+ROOT = Path(__file__).resolve().parent
+ASSETS = ROOT / "assets"
+SAVE_FILE = Path.home() / ".local" / "share" / "pi-fishing" / "saves.json"
+pygame.init()
+pygame.display.set_caption("Pi Fishing")
+info = pygame.display.Info()
+W, H = max(640, info.current_w), max(400, info.current_h)
+screen = pygame.display.set_mode((W, H), pygame.FULLSCREEN)
+clock = pygame.time.Clock()
+FONT = pygame.font.Font(None, max(22, min(34, W // 28)))
+SMALL = pygame.font.Font(None, max(18, min(26, W // 36)))
+BIG = pygame.font.Font(None, max(42, min(72, W // 13)))
+WHITE=(250,247,224); NAVY=(15,43,58); PANEL=(25,64,78); GOLD=(247,194,83); GREEN=(73,181,113); DARK=(9,29,41)
+def load(name):
+    try:
+        im=pygame.image.load(ASSETS/name).convert_alpha()
+        return im
+    except (pygame.error, FileNotFoundError):
+        return None
+def fit(im, size):
+    if im is None: return None
+    return pygame.transform.smoothscale(im, (max(1,int(size[0])), max(1,int(size[1]))))
+IMAGES={n:load(n) for n in [
+ "logo.png","scenery_cabin_shore.png","scenery_lighthouse.png","player_idle_01.png",
+ "player_idle_02.png","player_cast.png","player_reel.png","boat_rowboat.png",
+ "boat_motorboat_blue.png","boat_explorer.png","rod_beginner.png","tackle_box.png",
+ "landing_net.png","bait_jar.png","bobber_red_white.png","fish_blue.png",
+ "fish_perch_orange.png","fish_trout.png","fish_pike.png","fish_golden_carp.png",
+ "fish_marlin.png","fish_tilapia.png","fish_bass_green.png","fish_catfish.png",
+ "fish_salmon.png","fish_koi.png","fish_gray_fish.png"]}
+FISH=[
+ ("Minnow",5,28,"fish_blue.png"),("Perch",9,22,"fish_perch_orange.png"),
+ ("Trout",15,17,"fish_trout.png"),("Pike",24,9,"fish_pike.png"),
+ ("Golden Carp",35,2.5,"fish_golden_carp.png"),("Moonfish",70,.5,"fish_marlin.png"),
+ ("Bluegill",8,9,"fish_tilapia.png"),("Bass",18,7,"fish_bass_green.png"),
+ ("Catfish",21,5,"fish_catfish.png"),("Salmon",28,4,"fish_salmon.png"),
+ ("Koi",42,1.5,"fish_koi.png"),("Sturgeon",55,.5,"fish_gray_fish.png")]
+BOATS=[("Shore fishing",0,0),("Rowboat",40,1),("Motorboat",140,2),("Explorer",350,3)]
+PLACES=[("Willow Shore",0,["Minnow","Perch","Trout","Bluegill"]),
+ ("Reed Cove",1,["Minnow","Perch","Trout","Pike","Bass","Catfish"]),
+ ("Open Lake",2,["Perch","Trout","Pike","Golden Carp","Salmon","Sturgeon"]),
+ ("Moonlit Bay",3,["Trout","Golden Carp","Moonfish","Koi","Sturgeon"])]
+def read_saves():
+    try: return json.loads(SAVE_FILE.read_text())
+    except Exception: return {}
+def write_saves():
+    SAVE_FILE.parent.mkdir(parents=True,exist_ok=True)
+    SAVE_FILE.write_text(json.dumps(saves,indent=2))
+saves=read_saves()
+state=None
+scene="menu"
+status="Welcome to Pi Fishing!"
+bite_at=0
+bite=False
+anim="idle"
+modal=None
+def txt(s,x,y,font=FONT,color=WHITE,center=False):
+    surf=font.render(str(s),True,color); r=surf.get_rect()
+    if center:r.center=(int(x),int(y))
+    else:r.topleft=(int(x),int(y))
+    screen.blit(surf,r)
+def panel(rect,fill=PANEL,border=(77,133,143),radius=14):
+    pygame.draw.rect(screen,fill,rect,border_radius=radius)
+    pygame.draw.rect(screen,border,rect,3,border_radius=radius)
+def button(label,rect,action,enabled=True):
+    r=pygame.Rect(rect); col=GREEN if enabled else (90,105,105)
+    pygame.draw.rect(screen,col,r,border_radius=10)
+    pygame.draw.rect(screen,(31,91,72) if enabled else (60,75,75),r,3,border_radius=10)
+    txt(label,r.centerx,r.centery,FONT,NAVY,True)
+    hitboxes.append((r,action,enabled))
+def draw_image(name,rect):
+    im=IMAGES.get(name)
+    if im:
+        screen.blit(fit(im,(rect[2],rect[3])),(rect[0],rect[1]))
+def start_game(name="My Fishing Trip"):
+    global state,scene,status
+    sid=str(int(time.time()*1000))
+    state={"name":name,"coins":0,"fish":[],"boat":0,"location":0,"updated":time.time()}
+    saves[sid]=state.copy(); state["id"]=sid; write_saves()
+    scene="game";status="Welcome, "+name+"! Cast your line to catch your first fish."
+def save():
+    if state:
+        state["updated"]=time.time(); saves[state["id"]]=state.copy();write_saves()
+def cast():
+    global bite_at,bite,anim,status
+    if not state:return
+    bite=False;bite_at=time.time()+random.uniform(2.2,6);anim="cast";status="Line in the water... wait for a bite!"
+def reel():
+    global bite,anim,status
+    if not bite: status="No bite yet — wait for the bobber to move!";return
+    allowed=PLACES[state["location"]][2]
+    pool=[f for f in FISH if f[0] in allowed]
+    caught=random.choices(pool,weights=[f[2] for f in pool])[0]
+    state["fish"].append(caught[0]);state["coins"]+=caught[1]
+    bite=False;anim="reel";status=f"Great catch: {caught[0]}! +{caught[1]} coins."
+    save()
+def draw_menu():
+    screen.fill(NAVY)
+    draw_image("logo.png",(W//2-min(W*.34,300),25,min(W*.68,600),min(H*.27,180)))
+    txt("A LITTLE LAKE. A BIG ADVENTURE.",W//2,H*.30,SMALL,GOLD,True)
+    panel((W*.12,H*.40,W*.76,H*.48))
+    txt("SAVED ADVENTURES",W//2,H*.44, FONT,GOLD,True)
+    ordered=sorted(saves.items(),key=lambda p:p[1].get("updated",0),reverse=True)
+    y=H*.49
+    if not ordered: txt("No saved adventures yet. Start a new game!",W//2,y,SMALL,WHITE,True)
+    else:
+        for sid,s in ordered[:3]:
+            txt(f"{s.get('name','Fishing Trip')}   •   {s.get('coins',0)} coins   •   {len(s.get('fish',[]))} fish",W//2,y,SMALL,WHITE,True);y+=28
+            if y>H*.66:break
+    bw=min(230,W*.27); gap=18; total=bw*3+gap*2; x=(W-total)/2
+    button("NEW GAME",(x,H*.77,bw,58),("new",None))
+    if ordered: button("CONTINUE",(x+bw+gap,H*.77,bw,58),("load",ordered[0][0]))
+    button("QUIT",(x+2*(bw+gap),H*.77,bw,58),("quit",None))
+def draw_game():
+    screen.fill((24,65,78))
+    # Scene art is a background illustration; all UI remains live native controls.
+    draw_image("scenery_cabin_shore.png",(0,0,W,H))
+    panel((10,8,W-20,54),(17,49,64))
+    button("MENU",(20,15,100,40),("menu",None))
+    txt(f"COINS  {state['coins']}     FISH  {len(state['fish'])}     BOAT  {BOATS[state['boat']][0]}",W//2,35,SMALL,WHITE,True)
+    # Foreground boat and seated angler sprites.
+    boat_name=["","boat_rowboat.png","boat_motorboat_blue.png","boat_explorer.png"][state["boat"]]
+    if boat_name: draw_image(boat_name,(W*.43,H*.51,W*.30,H*.25))
+    player={"idle":"player_idle_01.png","cast":"player_cast.png","reel":"player_reel.png"}.get(anim,"player_idle_01.png")
+    draw_image(player,(W*.50,H*.34,W*.14,H*.25))
+    if bite:
+        pygame.draw.circle(screen,(255,65,61),(int(W*.34),int(H*.69)),12)
+        pygame.draw.circle(screen,WHITE,(int(W*.34),int(H*.69)),4)
+        txt("BITE!",W*.34,H*.64,SMALL,(255,245,130),True)
+    panel((W*.04,H*.78,W*.92,H*.19),(17,49,64))
+    txt(PLACES[state["location"]][0],W*.5,H*.805,SMALL,GOLD,True)
+    txt(status,W*.5,H*.845,SMALL,WHITE,True)
+    bw=min(200,W*.22); gap=12; x=(W-(bw*4+gap*3))/2
+    button("CAST LINE",(x,H*.89,bw,48),("cast",None))
+    button("REEL IN",(x+bw+gap,H*.89,bw,48),("reel",None),bite)
+    button("BOATS",(x+2*(bw+gap),H*.89,bw,48),("shop",None))
+    button("FISH JOURNAL",(x+3*(bw+gap),H*.89,bw,48),("journal",None))
+def draw_modal():
+    if not modal:return
+    overlay=pygame.Surface((W,H),pygame.SRCALPHA);overlay.fill((0,0,0,170));screen.blit(overlay,(0,0))
+    r=pygame.Rect(W*.12,H*.14,W*.76,H*.70);panel(r,(24,66,80))
+    button("CLOSE",(r.right-125,r.top+14,105,42),("close",None))
+    if modal=="new":
+        txt("NEW ADVENTURE",W//2,r.top+85,BIG,GOLD,True)
+        txt("Enter a name in the terminal? Use the default name for now.",W//2,r.top+150,SMALL,WHITE,True)
+        button("START FISHING",(W//2-130,r.bottom-95,260,55),("start",None))
+    elif modal=="shop":
+        txt("BOAT SHOP",W//2,r.top+60,BIG,GOLD,True)
+        for i,(name,cost,rank) in enumerate(BOATS):
+            y=r.top+125+i*70
+            owned=state["boat"]>=i
+            button(f"{name} — "+("OWNED" if owned else f"{cost} coins"),(r.left+35,y,r.width-70,52),("buy",i),not owned and state["coins"]>=cost)
+        txt("Unlock new waters with better boats.",W//2,r.bottom-35,SMALL,WHITE,True)
+    elif modal=="journal":
+        txt("FISH JOURNAL",W//2,r.top+55,BIG,GOLD,True)
+        counts={n:state["fish"].count(n) for n,_,_,_ in FISH}
+        cols=3; cellw=(r.width-50)//cols
+        for i,(name,val,chance,img) in enumerate(FISH):
+            x=r.left+20+(i%cols)*cellw;y=r.top+110+(i//cols)*85
+            draw_image(img,(x,y,58,42))
+            txt(name,x+62,y+2,SMALL,WHITE)
+            txt(f"{counts[name]} caught • {val} coins",x+62,y+27,SMALL,GOLD)
+def handle(action):
+    global scene,modal,state,status
+    kind,val=action
+    if kind=="quit": pygame.quit();raise SystemExit
+    if kind=="new":modal="new"
+    elif kind=="start":start_game()
+    elif kind=="load":
+        state=saves.get(val)
+        if state: state=state.copy();state["id"]=val;scene="game";status="Welcome back, "+state["name"]+"!"
+    elif kind=="menu": save();scene="menu";modal=None
+    elif kind=="close":modal=None
+    elif kind=="cast":cast()
+    elif kind=="reel":reel()
+    elif kind=="shop":modal="shop"
+    elif kind=="journal":modal="journal"
+    elif kind=="buy":
+        i=val;cost=BOATS[i][1]
+        if state["coins"]>=cost and state["boat"]<i:
+            state["coins"]-=cost;state["boat"]=i;save();status=BOATS[i][0]+" unlocked!"
+    if kind=="menu": scene="menu"
+def main():
+    global bite,anim
+    running=True
+    while running:
+        hitboxes=[]
+        if scene=="menu":draw_menu()
+        elif scene=="game":draw_game()
+        draw_modal()
+        for event in pygame.event.get():
+            if event.type==pygame.QUIT:running=False
+            elif event.type==pygame.KEYDOWN:
+                if event.key in (pygame.K_ESCAPE,pygame.K_BACKSPACE):
+                    if modal: globals()["modal"]=None
+                    elif scene=="game":save();globals()["scene"]="menu"
+                    else:running=False
+                elif scene=="game" and event.key==pygame.K_SPACE:
+                    if bite:reel()
+                    else:cast()
+                elif scene=="menu" and event.key in (pygame.K_RETURN,pygame.K_SPACE):start_game()
+            elif event.type==pygame.MOUSEBUTTONDOWN and event.button==1:
+                for rect,action,enabled in reversed(hitboxes):
+                    if rect.collidepoint(event.pos) and enabled:
+                        handle(action);break
+        if scene=="game" and bite_at and not bite and time.time()>=bite_at:
+            bite=True;anim="idle";globals()["status"]="A fish is biting! Reel in now!"
+        pygame.display.flip();clock.tick(30)
+    save();pygame.quit()
+if __name__=="__main__": main()
