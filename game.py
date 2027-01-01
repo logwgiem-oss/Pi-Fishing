@@ -89,12 +89,12 @@ def panel(rect,fill=PANEL,border=(77,133,143),radius=14):
     # Pygame drawing APIs expect integer pixel rectangles. Many layout
     # calculations below use percentages, so convert them consistently.
     r = pygame.Rect(*(int(round(v)) for v in rect))
-    pygame.draw.rect(screen,fill,r,border_radius=radius)
-    pygame.draw.rect(screen,border,r,3,border_radius=radius)
+    pygame.draw.rect(screen,fill,r)
+    pygame.draw.rect(screen,border,r,3)
 def button(label,rect,action,enabled=True):
     r=pygame.Rect(*(int(round(v)) for v in rect)); col=GREEN if enabled else (90,105,105)
-    pygame.draw.rect(screen,col,r,border_radius=10)
-    pygame.draw.rect(screen,(31,91,72) if enabled else (60,75,75),r,3,border_radius=10)
+    pygame.draw.rect(screen,col,r)
+    pygame.draw.rect(screen,(31,91,72) if enabled else (60,75,75),r,3)
     txt(label,r.centerx,r.centery,FONT,NAVY,True)
     hitboxes.append((r,action,enabled))
 def draw_image(name,rect):
