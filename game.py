@@ -130,7 +130,7 @@ def draw_menu():
     txt("A LITTLE LAKE. A BIG ADVENTURE.",W//2,H*.30,SMALL,GOLD,True)
     panel((W*.12,H*.40,W*.76,H*.48))
     txt("SAVED ADVENTURES",W//2,H*.44,FONT,GOLD,True)
-    ordered=sorted(saves.items(),key=lambda p:p[1].get("updated",0),reverse=True)
+    ordered=sorted(saves.items(),key=lambda p: p[1].get("updated", 0) if isinstance(p[1].get("updated", 0), (int, float)) else 0,reverse=True)
     y=H*.49
     if not ordered: txt("No saved adventures yet. Start a new game!",W//2,y,SMALL,WHITE,True)
     else:
@@ -251,19 +251,25 @@ def show_crash_screen(error_text):
     body_font = pygame.font.Font(None, 20)
     screen.blit(title_font.render("PI FISHING HIT AN ERROR", True, (255, 220, 120)), (18, 18))
     screen.blit(body_font.render("The game has stopped. The error is shown below:", True, WHITE), (18, 55))
-    lines = error_text.strip().splitlines()[-12:]
+    lines = error_text.strip().splitlines()
+    # Always show the actual exception message first; it is the key diagnostic.
+    final_line = lines[-1] if lines else "Unknown error"
     y = 86
-    for line in lines:
-        while len(line) > 48:
-            screen.blit(body_font.render(line[:48], True, (255, 190, 190)), (18, y))
-            line = line[48:]
-            y += 18
-            if y > H - 45:
+    wrapped = [final_line[i:i+48] for i in range(0, len(final_line), 48)] or ["Unknown error"]
+    for line in wrapped[:2]:
+        screen.blit(body_font.render(line, True, (255, 190, 190)), (18, y))
+        y += 18
+    y += 8
+    screen.blit(body_font.render("Traceback:", True, GOLD), (18, y))
+    y += 22
+    for line in lines[-8:-1]:
+        parts = [line[i:i+48] for i in range(0, len(line), 48)] or [""]
+        for part in parts:
+            if y > H - 48:
                 break
-        if y <= H - 45:
-            screen.blit(body_font.render(line, True, (255, 190, 190)), (18, y))
+            screen.blit(body_font.render(part, True, (255, 190, 190)), (18, y))
             y += 18
-        if y > H - 45:
+        if y > H - 48:
             break
     screen.blit(body_font.render("Press any key or touch to close this error screen.", True, GOLD), (18, H - 28))
     pygame.display.flip()
