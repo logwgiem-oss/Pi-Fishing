@@ -62,11 +62,31 @@ def read_saves():
         if not isinstance(data, dict):
             return {}
         # Ignore damaged or incomplete save entries instead of crashing the menu.
-        return {k: v for k, v in data.items()
-                if isinstance(v, dict) and isinstance(v.get("fish", []), list)
-                and isinstance(v.get("coins", 0), (int, float))
-                and isinstance(v.get("boat", 0), int) and 0 <= v.get("boat", 0) < len(BOATS)
-                and isinstance(v.get("location", 0), int) and 0 <= v.get("location", 0) < len(PLACES)}
+        clean = {}
+        for key, value in data.items():
+            if not isinstance(value, dict):
+                continue
+            boat = value.get("boat", 0)
+            location = value.get("location", 0)
+            coins = value.get("coins", 0)
+            fish = value.get("fish", [])
+            if not isinstance(boat, int) or not 0 <= boat < len(BOATS):
+                boat = 0
+            if not isinstance(location, int) or not 0 <= location < len(PLACES):
+                location = 0
+            if not isinstance(coins, (int, float)) or isinstance(coins, bool):
+                coins = 0
+            if not isinstance(fish, list):
+                fish = []
+            clean[str(key)] = {
+                "name": value.get("name") if isinstance(value.get("name"), str) else "Fishing Trip",
+                "coins": coins,
+                "fish": [item for item in fish if isinstance(item, str)],
+                "boat": boat,
+                "location": location,
+                "updated": value.get("updated", 0) if isinstance(value.get("updated", 0), (int, float)) else 0
+            }
+        return clean
     except (OSError, ValueError, TypeError):
         return {}
 def write_saves():
@@ -107,11 +127,19 @@ def start_game(name="My Fishing Trip"):
     global state,scene,status
     sid=str(int(time.time()*1000))
     state={"name":name,"coins":0,"fish":[],"boat":0,"location":0,"updated":time.time()}
-    saves[sid]=state.copy(); state["id"]=sid; write_saves()
+    saves[sid]=state.copy(); state["id"]=sid
+    try:
+        write_saves()
+    except OSError as exc:
+        status = "Save unavailable: " + str(exc)
     scene="game";status="Welcome, "+name+"! Cast your line to catch your first fish."
 def save():
     if state:
-        state["updated"]=time.time(); saves[state["id"]]=state.copy();write_saves()
+        state["updated"]=time.time(); saves[state["id"]]=state.copy()
+        try:
+            write_saves()
+        except OSError as exc:
+            globals()["status"] = "Could not save: " + str(exc)
 def cast():
     global bite_at,bite,anim,status
     if not state:return
