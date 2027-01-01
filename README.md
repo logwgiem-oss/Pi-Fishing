@@ -1,32 +1,33 @@
 # Pi Fishing
 
-A lightweight, offline-friendly fishing game for Raspberry Pi OS. It runs in Chromium and is designed for touchscreen, mouse, and keyboard-friendly desktop use.
+A small, offline-friendly pixel-inspired fishing adventure for Raspberry Pi OS. Runs in Chromium and supports touch, mouse and keyboard controls.
 
-## Install
-
-Clone the repository, then:
+## Install on Raspberry Pi
 
 ```sh
+git clone https://github.com/logwgiem-oss/Pi-Fishing.git
 cd Pi-Fishing
-chmod +x install.sh launch.sh
-sudo ./install.sh
+sudo sh install.sh
 ```
 
-Open **Pi Fishing** from the desktop **Games** menu. The installer copies the game to `/opt/pi-fishing` and creates a desktop launcher. Chromium is installed only if it is not already available.
+Open **Pi Fishing** from the desktop **Games** menu. The installer copies the game to `/opt/pi-fishing`, adds a desktop launcher, and installs Chromium if it is missing.
 
-## Features
+To launch manually from the cloned folder, run `sh launch.sh`.
 
-- New Game, Continue, and multiple saved adventures.
-- Saves are stored locally in the browser on the Raspberry Pi.
-- Tap/click to cast, then tap/click Reel In when a bite appears.
-- Catch fish, earn coins, and unlock boats.
-- Fish collection book.
-- Responsive layout for small touchscreens and larger displays.
-- No account or network connection required after installation.
+## Play
 
-## Notes
+- **New Game** creates a separate named save. It never replaces another adventure.
+- **Continue** opens the most recently updated save; **Load Game** lets you choose.
+- Cast your line and reel in when the status says a fish is biting. Space also casts/reels.
+- Fish are worth different amounts of coins. Your catches appear in the Fish Journal.
+- Buy boats to unlock new locations, each with its own fish selection.
+- Save progress with the Save button. Progress is stored locally in Chromium and works offline.
 
-Starting a new adventure creates a separate save slot and does not overwrite existing saves. Clearing Chromium site data can remove locally stored saves, so keep a backup if your progress matters.
+## Raspberry Pi notes
+
+The layout adapts to small touchscreens and larger displays. Buttons have touch-friendly sizes. The game itself is plain HTML, CSS and JavaScript; no network access or account is required after installation.
+
+Save data is stored in Chromium local storage on the device. Clearing browser/site data or reinstalling the operating system can remove saves, so export/backup your device data before major maintenance.
 
 ## Uninstall
 
