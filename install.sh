@@ -10,7 +10,8 @@ if ! command -v chromium-browser >/dev/null 2>&1 && ! command -v chromium >/dev/
 fi
 install -d "$INSTALL_DIR" /usr/share/applications
 cp -R "$SCRIPT_DIR/index.html" "$SCRIPT_DIR/style.css" "$SCRIPT_DIR/game.js" "$SCRIPT_DIR/launch.sh" "$SCRIPT_DIR/assets" "$INSTALL_DIR/"
-chmod 755 "$INSTALL_DIR/launch.sh"\nchmod 644 "$INSTALL_DIR/index.html" "$INSTALL_DIR/style.css" "$INSTALL_DIR/game.js"
+chmod 755 "$INSTALL_DIR/launch.sh"
+chmod 644 "$INSTALL_DIR/index.html" "$INSTALL_DIR/style.css" "$INSTALL_DIR/game.js"
 cat > /usr/share/applications/pi-fishing.desktop <<EOF
 [Desktop Entry]
 Version=1.0
