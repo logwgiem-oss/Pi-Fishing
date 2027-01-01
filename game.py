@@ -10,8 +10,17 @@ SAVE_FILE = Path.home() / ".local" / "share" / "pi-fishing" / "saves.json"
 pygame.init()
 pygame.display.set_caption("Pi Fishing")
 info = pygame.display.Info()
-W, H = max(640, info.current_w), max(400, info.current_h)
-screen = pygame.display.set_mode((W, H), pygame.FULLSCREEN)
+# Small touchscreen drivers sometimes report zero or unusable desktop dimensions.
+desktop_w = info.current_w if info.current_w and info.current_w > 0 else 800
+desktop_h = info.current_h if info.current_h and info.current_h > 0 else 480
+W, H = max(320, desktop_w), max(240, desktop_h)
+# Prefer the detected display size without forcing fullscreen; this is more
+# reliable on small SPI/DSI touchscreens and still fills the desktop.
+try:
+    screen = pygame.display.set_mode((W, H), pygame.RESIZABLE)
+except pygame.error:
+    W, H = 800, 480
+    screen = pygame.display.set_mode((W, H))
 clock = pygame.time.Clock()
 FONT = pygame.font.Font(None, max(22, min(34, W // 28)))
 SMALL = pygame.font.Font(None, max(18, min(26, W // 36)))
