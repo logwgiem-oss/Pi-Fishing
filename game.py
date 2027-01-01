@@ -37,8 +37,8 @@ def fit(im, size):
     if im is None: return None
     return pygame.transform.smoothscale(im, (max(1,int(size[0])), max(1,int(size[1]))))
 IMAGES={n:load(n) for n in [
- "logo.png","scenery_cabin_shore.png","scenery_lighthouse.png","player_idle_01.png",
- "player_idle_02.png","player_cast.png","player_reel.png","boat_rowboat.png",
+ "logo.png","scenery_cabin_shore.png","scenery_lighthouse.png","fishing_scene_01.png","fishing_scene_02.png","fishing_scene_03.png","fishing_scene_04.png","fishing_scene_05.png","fishing_scene_06.png","ui_bottom_menu.png","ui_location_panel.png","ui_player_panel.png","ui_catch_panel.png","player_idle_01.png",
+ "player_idle_02.png","player_idle_03.png","player_cast.png","player_reel.png","player_walk_01.png","player_walk_02.png","player_walk_03.png","boat_rowboat.png","boat_motorboat_red.png","bobber_red.png",
  "boat_motorboat_blue.png","boat_explorer.png","rod_beginner.png","tackle_box.png",
  "landing_net.png","bait_jar.png","bobber_red_white.png","fish_blue.png",
  "fish_perch_orange.png","fish_trout.png","fish_pike.png","fish_golden_carp.png",
@@ -173,26 +173,41 @@ def draw_menu():
     button("QUIT",(x+2*(bw+gap),menu_y,bw,52),("quit",None))
 def draw_game():
     screen.fill((24,65,78))
-    draw_image("scenery_cabin_shore.png",(0,0,W,H))
-    panel((10,8,W-20,54),(17,49,64))
-    button("MENU",(14,15,88,40),("menu",None))
-    stats_font = pygame.font.Font(None, max(16, min(22, W // 22)))
-    txt(f"COINS {state['coins']}   FISH {len(state['fish'])}",112,35,stats_font,WHITE)
-    txt(f"BOAT: {BOATS[state['boat']][0]}",W-12,35,stats_font,GOLD)
+    # Use the supplied illustrated fishing-scene artwork as the actual world.
+    scene_art = ["fishing_scene_01.png","fishing_scene_02.png","fishing_scene_03.png","fishing_scene_04.png"][state["location"]]
+    if IMAGES.get(scene_art):
+        draw_image(scene_art,(0,0,W,H))
+    else:
+        draw_image("scenery_cabin_shore.png",(0,0,W,H))
+    # Compact, separated HUD regions prevent labels colliding on 3.5-inch screens.
+    panel((8,7,W-16,48),(12,39,54))
+    button("MENU",(13,12,72,38),("menu",None))
+    hud_font = pygame.font.Font(None, max(16, min(21, W // 24)))
+    txt("COINS "+str(state["coins"]),96,25,hud_font,WHITE)
+    txt("FISH "+str(len(state["fish"])),220,25,hud_font,WHITE)
+    # The boat name is deliberately kept short so it never runs off the right edge.
+    boat_labels=["SHORE","ROWBOAT","MOTOR","EXPLORER"]
+    txt(boat_labels[state["boat"]],W-12,25,hud_font,GOLD,False)
 
-    boat_name=["","boat_rowboat.png","boat_motorboat_blue.png","boat_explorer.png"][state["boat"]]
-    if boat_name: draw_image(boat_name,(W*.43,H*.51,W*.30,H*.25))
-    player={"idle":"player_idle_01.png","cast":"player_cast.png","reel":"player_reel.png"}.get(anim,"player_idle_01.png")
-    draw_image(player,(W*.50,H*.34,W*.14,H*.25))
+    # Place the player prominently on the bank and the owned boat on the water.
+    boat_names=["","boat_rowboat.png","boat_motorboat_blue.png","boat_explorer.png"]
+    boat_name=boat_names[state["boat"]]
+    if boat_name:
+        draw_image(boat_name,(W*.57,H*.43,W*.34,H*.30))
+    player_name={"idle":"player_idle_01.png","cast":"player_cast.png","reel":"player_reel.png"}.get(anim,"player_idle_01.png")
+    draw_image(player_name,(W*.25,H*.30,W*.24,H*.43))
     if bite:
-        pygame.draw.circle(screen,(255,65,61),(int(W*.34),int(H*.69)),12)
-        pygame.draw.circle(screen,WHITE,(int(W*.34),int(H*.69)),4)
-        txt("BITE!",W*.34,H*.64,SMALL,(255,245,130),True)
-    bottom_y = H - 112
-    panel((W*.04,bottom_y,W*.92,104),(17,49,64))
-    txt(PLACES[state["location"]][0],W*.5,bottom_y+17,SMALL,GOLD,True)
-    txt(status,W*.5,bottom_y+39,SMALL,WHITE,True)
-    bw=min(104,(W-48)/4); gap=8; total=bw*4+gap*3; x=(W-total)/2
+        draw_image("bobber_red.png",(W*.70,H*.62,24,30))
+        pygame.draw.circle(screen,(255,65,61),(int(W*.72),int(H*.60)),8)
+        txt("BITE!",W*.72,H*.55,SMALL,(255,245,130),True)
+    bottom_y=H-112
+    # Keep the action panel opaque enough for legibility while allowing the scene to show.
+    panel((W*.025,bottom_y,W*.95,104),(12,39,54))
+    txt(PLACES[state["location"]][0],W*.5,bottom_y+16,SMALL,GOLD,True)
+    msg_font=pygame.font.Font(None,max(16,min(21,W//23)))
+    shown_status=status if len(status)<43 else status[:40]+"..."
+    txt(shown_status,W*.5,bottom_y+37,msg_font,WHITE,True)
+    bw=min(104,(W-48)/4);gap=8;total=bw*4+gap*3;x=(W-total)/2
     button("CAST",(x,bottom_y+54,bw,40),("cast",None))
     button("REEL",(x+bw+gap,bottom_y+54,bw,40),("reel",None),bite)
     button("BOATS",(x+2*(bw+gap),bottom_y+54,bw,40),("shop",None))
