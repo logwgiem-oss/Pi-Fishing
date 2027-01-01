@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#102b3b"><title>Pi Fishing</title><link rel="icon" href="assets/icon.svg"><link rel="stylesheet" href="style.css"></head>
+<body><main id="app">
+<section id="menu" class="screen menu-screen"><header class="brand"><img src="assets/icon.svg" alt=""><div><h1>PI FISHING</h1><p>A little lake. A big adventure.</p></div></header>
+<div class="menu-actions"><button id="continueBtn" class="primary">Continue</button><button id="loadBtn">Load Game</button><button id="newBtn">New Game</button></div>
+<div class="save-panel"><h2>Saved adventures</h2><div id="saveList" class="save-list"></div></div><p class="hint">Touch the screen or use a mouse.</p></section>
+<section id="game" class="screen game-screen hidden"><header class="hud"><button id="menuBtn" class="small">☰ Menu</button><div>Coins: <b id="coins">0</b> 🪙</div><div>Fish: <b id="fishCount">0</b> 🐟</div><div id="boatLabel">Boat: Shore</div></header>
+<div class="lake-scene"><div class="sun"></div><div class="island"></div><div class="water"><div class="wave wave1"></div><div class="wave wave2"></div><div id="bobber" class="bobber hidden">●</div></div><div class="dock"></div><div class="angler">🎣</div></div>
+<div class="game-controls"><div class="status" id="status">Ready to fish? Cast your line!</div><div class="control-row"><button id="castBtn" class="primary">Cast line</button><button id="reelBtn" disabled>Reel in!</button><button id="shopBtn">Boat shop</button></div><div class="control-row"><button id="saveBtn">Save game</button><button id="bookBtn">Fish collection</button></div></div>
+<div id="shop" class="modal hidden"><div class="modal-card"><button class="close" id="closeShop">✕</button><h2>Boat shop</h2><p>Buy a boat to explore farther waters.</p><div id="boatOptions"></div></div></div>
+<div id="book" class="modal hidden"><div class="modal-card"><button class="close" id="closeBook">✕</button><h2>Fish collection</h2><div id="collection"></div></div></div>
+</section></main><script src="game.js"></script></body></html>
