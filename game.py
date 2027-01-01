@@ -10,16 +10,16 @@ SAVE_FILE = Path.home() / ".local" / "share" / "pi-fishing" / "saves.json"
 pygame.init()
 pygame.display.set_caption("Pi Fishing")
 info = pygame.display.Info()
-# Small touchscreen drivers sometimes report zero or unusable desktop dimensions.
-desktop_w = info.current_w if info.current_w and info.current_w > 0 else 800
-desktop_h = info.current_h if info.current_h and info.current_h > 0 else 480
-W, H = max(320, desktop_w), max(240, desktop_h)
-# Prefer the detected display size without forcing fullscreen; this is more
-# reliable on small SPI/DSI touchscreens and still fills the desktop.
+# Open a normal window with margins rather than taking over the display.
+# On small touchscreens, keep the window inside the reported screen bounds.
+desktop_w = info.current_w if info.current_w and info.current_w > 0 else 640
+desktop_h = info.current_h if info.current_h and info.current_h > 0 else 400
+W = min(800, max(320, desktop_w - 40))
+H = min(480, max(240, desktop_h - 60))
 try:
-    screen = pygame.display.set_mode((W, H), pygame.RESIZABLE)
+    screen = pygame.display.set_mode((W, H))
 except pygame.error:
-    W, H = 800, 480
+    W, H = 400, 260
     screen = pygame.display.set_mode((W, H))
 clock = pygame.time.Clock()
 FONT = pygame.font.Font(None, max(22, min(34, W // 28)))
@@ -114,7 +114,7 @@ def draw_menu():
     draw_image("logo.png",(W//2-min(W*.34,300),25,min(W*.68,600),min(H*.27,180)))
     txt("A LITTLE LAKE. A BIG ADVENTURE.",W//2,H*.30,SMALL,GOLD,True)
     panel((W*.12,H*.40,W*.76,H*.48))
-    txt("SAVED ADVENTURES",W//2,H*.44, FONT,GOLD,True)
+    txt("SAVED ADVENTURES",W//2,H*.44,FONT,GOLD,True)
     ordered=sorted(saves.items(),key=lambda p:p[1].get("updated",0),reverse=True)
     y=H*.49
     if not ordered: txt("No saved adventures yet. Start a new game!",W//2,y,SMALL,WHITE,True)
@@ -128,12 +128,10 @@ def draw_menu():
     button("QUIT",(x+2*(bw+gap),H*.77,bw,58),("quit",None))
 def draw_game():
     screen.fill((24,65,78))
-    # Scene art is a background illustration; all UI remains live native controls.
     draw_image("scenery_cabin_shore.png",(0,0,W,H))
     panel((10,8,W-20,54),(17,49,64))
     button("MENU",(20,15,100,40),("menu",None))
     txt(f"COINS  {state['coins']}     FISH  {len(state['fish'])}     BOAT  {BOATS[state['boat']][0]}",W//2,35,SMALL,WHITE,True)
-    # Foreground boat and seated angler sprites.
     boat_name=["","boat_rowboat.png","boat_motorboat_blue.png","boat_explorer.png"][state["boat"]]
     if boat_name: draw_image(boat_name,(W*.43,H*.51,W*.30,H*.25))
     player={"idle":"player_idle_01.png","cast":"player_cast.png","reel":"player_reel.png"}.get(anim,"player_idle_01.png")
