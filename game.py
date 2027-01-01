@@ -57,8 +57,18 @@ PLACES=[("Willow Shore",0,["Minnow","Perch","Trout","Bluegill"]),
  ("Open Lake",2,["Perch","Trout","Pike","Golden Carp","Salmon","Sturgeon"]),
  ("Moonlit Bay",3,["Trout","Golden Carp","Moonfish","Koi","Sturgeon"])]
 def read_saves():
-    try: return json.loads(SAVE_FILE.read_text())
-    except Exception: return {}
+    try:
+        data = json.loads(SAVE_FILE.read_text())
+        if not isinstance(data, dict):
+            return {}
+        # Ignore damaged or incomplete save entries instead of crashing the menu.
+        return {k: v for k, v in data.items()
+                if isinstance(v, dict) and isinstance(v.get("fish", []), list)
+                and isinstance(v.get("coins", 0), (int, float))
+                and isinstance(v.get("boat", 0), int) and 0 <= v.get("boat", 0) < len(BOATS)
+                and isinstance(v.get("location", 0), int) and 0 <= v.get("location", 0) < len(PLACES)}
+    except (OSError, ValueError, TypeError):
+        return {}
 def write_saves():
     SAVE_FILE.parent.mkdir(parents=True,exist_ok=True)
     SAVE_FILE.write_text(json.dumps(saves,indent=2))
@@ -82,7 +92,7 @@ def panel(rect,fill=PANEL,border=(77,133,143),radius=14):
     pygame.draw.rect(screen,fill,r,border_radius=radius)
     pygame.draw.rect(screen,border,r,3,border_radius=radius)
 def button(label,rect,action,enabled=True):
-    r=pygame.Rect(rect); col=GREEN if enabled else (90,105,105)
+    r=pygame.Rect(*(int(round(v)) for v in rect)); col=GREEN if enabled else (90,105,105)
     pygame.draw.rect(screen,col,r,border_radius=10)
     pygame.draw.rect(screen,(31,91,72) if enabled else (60,75,75),r,3,border_radius=10)
     txt(label,r.centerx,r.centery,FONT,NAVY,True)
@@ -158,7 +168,7 @@ def draw_game():
 def draw_modal():
     if not modal:return
     overlay=pygame.Surface((W,H),pygame.SRCALPHA);overlay.fill((0,0,0,170));screen.blit(overlay,(0,0))
-    r=pygame.Rect(W*.12,H*.14,W*.76,H*.70);panel(r,(24,66,80))
+    r=pygame.Rect(*(int(round(v)) for v in (W*.12,H*.14,W*.76,H*.70)));panel(r,(24,66,80))
     button("CLOSE",(r.right-125,r.top+14,105,42),("close",None))
     if modal=="new":
         txt("NEW ADVENTURE",W//2,r.top+85,BIG,GOLD,True)
@@ -188,7 +198,14 @@ def handle(action):
     elif kind=="start":start_game()
     elif kind=="load":
         state=saves.get(val)
-        if state: state=state.copy();state["id"]=val;scene="game";status="Welcome back, "+state["name"]+"!"
+        if state:
+            state=state.copy();state["id"]=val
+            state.setdefault("name", "Fishing Trip")
+            state.setdefault("coins", 0)
+            state.setdefault("fish", [])
+            state.setdefault("boat", 0)
+            state.setdefault("location", 0)
+            scene="game";status="Welcome back, "+state["name"]+"!"
     elif kind=="menu": save();scene="menu";modal=None
     elif kind=="close":modal=None
     elif kind=="cast":cast()
