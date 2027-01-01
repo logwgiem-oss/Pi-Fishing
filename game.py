@@ -175,8 +175,11 @@ def draw_game():
     screen.fill((24,65,78))
     draw_image("scenery_cabin_shore.png",(0,0,W,H))
     panel((10,8,W-20,54),(17,49,64))
-    button("MENU",(20,15,100,40),("menu",None))
-    txt(f"COINS  {state['coins']}     FISH  {len(state['fish'])}     BOAT  {BOATS[state['boat']][0]}",W//2,35,SMALL,WHITE,True)
+    button("MENU",(14,15,88,40),("menu",None))
+    stats_font = pygame.font.Font(None, max(16, min(22, W // 22)))
+    txt(f"COINS {state['coins']}   FISH {len(state['fish'])}",112,35,stats_font,WHITE)
+    txt(f"BOAT: {BOATS[state['boat']][0]}",W-12,35,stats_font,GOLD)
+
     boat_name=["","boat_rowboat.png","boat_motorboat_blue.png","boat_explorer.png"][state["boat"]]
     if boat_name: draw_image(boat_name,(W*.43,H*.51,W*.30,H*.25))
     player={"idle":"player_idle_01.png","cast":"player_cast.png","reel":"player_reel.png"}.get(anim,"player_idle_01.png")
