@@ -80,6 +80,7 @@ bite_at=0
 bite=False
 anim="idle"
 modal=None
+hitboxes=[]
 def txt(s,x,y,font=FONT,color=WHITE,center=False):
     surf=font.render(str(s),True,color); r=surf.get_rect()
     if center:r.center=(int(x),int(y))
@@ -218,7 +219,7 @@ def handle(action):
             state["coins"]-=cost;state["boat"]=i;save();status=BOATS[i][0]+" unlocked!"
     if kind=="menu": scene="menu"
 def main():
-    global bite,anim
+    global bite,anim,hitboxes
     running=True
     while running:
         hitboxes=[]
