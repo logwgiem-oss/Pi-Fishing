@@ -35,3 +35,6 @@ Save data is stored in Chromium local storage on the device. Clearing browser/si
 sudo rm -rf /opt/pi-fishing
 sudo rm -f /usr/share/applications/pi-fishing.desktop
 ```
+
+### Artwork assets
+The `assets/` folder contains separate transparent SVG sprites for the logo, seated angler, three boats, twelve fish species, three fishing rods, and fishing equipment. The game loads these individually, so the art is not one flattened sheet. The generated reference sheet is not bundled as a single game image.
